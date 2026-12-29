@@ -1,48 +1,78 @@
-.TH "MBTA2RSS" "1" "May 2021" "mbta2rss" "User Commands"
+.TH "MBTA2RSS" "1" "2026-12-29" "mbta2rss" "User Commands"
 .SH NAME
 mbta2rss \- query the MBTA API for public transit alerts in Greater Boston
 .SH SYNOPSIS
 .B mbta2rss
-.RB [d|D|k|o|r|t|T|U]
+.RB [ \-h ]
+.RB [ \-d
+.IR datatype ]
+.RB [ \-o
+.IR format ]
+.RB [ \-r
+.IR routes ]
+.RB [ \-t
+.IR time ]
+.RB [ \-T
+.IR title ]
+.RB [ \-D
+.IR description ]
+.RB [ \-U
+.IR url ]
 .SH DESCRIPTION
 .I mbta2rss
 is a program that utilizes the MBTA (Massachusetts Bay Transportation
 Authority) Developer API to grab alerts and stop lists for public
-transit routes in Greater Boston. 60 API calls per minute are provided
+transit routes in Greater Boston. 20 API calls per minute are provided
 free of charge without a key. To use an API key, put it in an
 environment variable named API_KEY when running mbta2rss.
 .SH OPTIONS
 .TP
-.B d [type]
-Choose the type of data to grab (alerts or stops) (alerts is the
-default)
+.BR \-h ", " \-\-help
+Show a help message and exit.
 .TP
-.B o [format]
+.BR \-d ", " \-\-datatype " " \fIdatatype\fR
+Choose the type of data to grab (alerts or stops) (alerts is the
+default). Stop lists need
+.B \-r
+and are only available in Markdown
+.RB ( "\-o md" ).
+.TP
+.BR \-o ", " \-\-output " " \fIformat\fR
 Specify the format of the data output. (rss or md) By default, RSS
 (rss) is used, but Markdown (md) formatting may be used as well.
 .TP
-.B r [routes]
+.BR \-r ", " \-\-routes " " \fIroutes\fR
 Filter routes. Routes are listed in a comma-separated list, like so:
 "86,34E,Green-E,Orange"... Green Line routes are formatted as such:
 Green-B, Green-C, Green-D, Green-E.
 .TP
-.B t [time]
-Set the time to check alerts for (ISO 8601 time format). "NOW" means
-alerts that are currently in effect.
+.BR \-t ", " \-\-time " " \fItime\fR
+Set the time to check alerts for (ISO 8601 time format with a UTC
+offset, like so: "2025-07-06T18:00:00-04:00"). "NOW" means alerts that
+are currently in effect. By default, alerts for all times are shown.
 .TP
-.B T [title]
+.BR \-T ", " \-\-title " " \fItitle\fR
 Set the title of the outputted document or feed.
 .TP
-.B D [desc]
-Set the description of the outputted feed (RSS only).
+.BR \-D ", " \-\-description " " \fIdescription\fR
+Set the description of the outputted document or feed.
 .TP
-.B U [url]
+.BR \-U ", " \-\-url " " \fIurl\fR
 Set the upstream URL of the outputted feed (RSS only).
+.SH ENVIRONMENT
+.TP
+.B API_KEY
+MBTA API key to send with each request. If it is unset or empty, no key
+is used.
+.SH EXIT STATUS
+.I mbta2rss
+exits with 0 on success. If the API returns an error or cannot be
+reached, a message is printed to standard error, no feed is printed, and
+the exit status is nonzero.
 .SH COPYRIGHT
-Copyright \(co 2019-2021 Ben O'Neill <ben@benoneill.xyz>. License: GNU GPL v3:
-GNU GPL Version 3 or later. <https://gnu.org/licenses/gpl.html>. This is free
-software: you are free to change and redistribute it. There is NO WARRANTY, to
-the extent permitted by law.
+Copyright \(co 2019-2025 Ben O'Neill <ben@oneill.sh>. License: MIT.
+This is free software: you are free to change and redistribute it. There
+is NO WARRANTY, to the extent permitted by law.
 .SH BUGS
 Probably.
 .SH FUTURE DIRECTIONS
