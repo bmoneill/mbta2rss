@@ -1,8 +1,5 @@
 import html
 
-from dominate import document
-from dominate.tags import *
-
 DEFAULT_TITLE = 'Unofficial MBTA Alert Feed'
 DEFAULT_DESC = 'An unofficial feed for public transit alerts in the Boston area.'
 DEFAULT_LANG = 'en_us'
@@ -43,8 +40,8 @@ class MarkdownOutputDriver(OutputDriver):
     
     def print_start(self):
         """ Stuff to print before the main content """
-        print('# ' + title)
-        print(desc)
+        print('# ' + self.title)
+        print(self.desc)
 
     def print_item(self, header, long_header='', desc='', effect='', date='',categories=['default'], guid=''):
         """ Format and print alert """
@@ -73,7 +70,7 @@ class RSSOutputDriver:
         print('<language>' + self.lang + '</language>')
         print('<link>' + self.url + '</link>')
 
-    """ Format and print alert TODO use dominate """
+    """ Format and print alert """
     def print_item(self, header, long_header='', desc='', effect='', date='',
             categories=[], guid=''):
         content = "<pre>" + "\n\n" + html.escape(desc) + "</pre>"
