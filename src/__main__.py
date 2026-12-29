@@ -3,7 +3,7 @@ import os
 
 from alerts import DEFAULT_TITLE, DEFAULT_DESC, DEFAULT_LANG, DEFAULT_URL, DEFAULT_DATATYPE
 from alerts import RSSOutputDriver, MarkdownOutputDriver
-from mbta2rss import get_alerts, get_stoplist
+from mbta2rss import fail, get_alerts, get_stoplist
 
 """ Parse the command line and run the desired function """
 def main():
@@ -49,8 +49,7 @@ def main():
     elif outfmt == 'md':
         driver = MarkdownOutputDriver(title, desc, DEFAULT_LANG, url)
     else:
-        print("No such output driver.")
-        exit(1)
+        fail('no such output driver')
 
     # Execute desired tool/function
     if datatype == 'alerts':
@@ -58,8 +57,7 @@ def main():
     elif datatype == 'stops':
         get_stoplist(driver, routes, api_key)
     else:
-        print("No such data type.")
-        exit(1)
+        fail('no such data type')
 
 if __name__ == '__main__':
     main()
