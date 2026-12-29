@@ -1,52 +1,76 @@
+import sys
 from datetime import datetime
 import requests
 
 API_URL = 'https://api-v3.mbta.com/'
-API_KEY = ''
+API_TIMEOUT = 30 # seconds
 
-""" Sends a request to the API and return the JSON output """
-def retrieve_from_api(req):
-    return requests.get('https://api-v3.mbta.com/' + req).json()
+""" Print an error message and exit """
+def fail(message):
+    print('mbta2rss: ' + message, file=sys.stderr)
+    exit(1)
+
+""" Sends a request to the API and return the list in the JSON output """
+def retrieve_from_api(req, params, api_key=None):
+    headers = {}
+    if api_key:
+        # use an API key for more requests per minute
+        headers['x-api-key'] = api_key
+
+    # don't print the exceptions themselves, they can contain the API key
+    try:
+        res = requests.get(API_URL + req, params=params, headers=headers, timeout=API_TIMEOUT)
+        res.raise_for_status()
+    except requests.HTTPError as e:
+        fail('the API returned HTTP status ' + str(e.response.status_code))
+    except requests.Timeout:
+        fail('the API request timed out')
+    except (requests.RequestException, ValueError) as e:
+        fail('the API request failed (' + type(e).__name__ + ')')
+
+    try:
+        output = res.json()
+    except ValueError:
+        fail('the API did not return JSON')
+
+    if type(output) != dict or type(output.get('data')) != list:
+        fail('the API did not return any data')
+
+    return output['data']
 
 """ Facilitates conversion of alerts from the JSON API into the desired format. """
-def get_alerts(driver, route, time):
-    driver.print_start()
-
-    req_str = 'alerts'
-    character = '?'
+def get_alerts(driver, route, time, api_key=None):
+    params = {}
 
     if time != None:
         # only list alerts in effect at a given time
-        req_str += character + 'filter[datetime]=' + time
-        character = '&'
-    if API_KEY != None:
-        # use an API key for more requests per minute
-        req_str += character + 'api_key=' + API_KEY
-        character = '&'
+        params['filter[datetime]'] = time
     if route != None:
         # filter to certain routes
-        req_str += character + 'filter[route]=' + route
-        character = '&'
+        params['filter[route]'] = route
 
-    # retrieve API result using the formatted request
-    alerts = retrieve_from_api(req_str)
+    # retrieve API result before printing anything
+    alerts = retrieve_from_api('alerts', params, api_key)
 
-    for alert in alerts['data']:
+    driver.print_start()
+    for alert in alerts:
         attributes = alert['attributes']
         desc = ''
         effect = ''
+        date = None
         categories = [] # TODO currently unused, how to implement?
         guid = alert['id']
 
-        header = attributes['short_header'] # this should always be non-empty
-        long_header = attributes['header'] # this should always be non-empty
-        dt = datetime.fromisoformat(attributes['created_at'])
-        date = dt.strftime('%m-%d-%Y %I:%M %p')
+        long_header = attributes.get('header') or ''
+        header = attributes.get('short_header') or long_header # short_header can be empty
 
-        if attributes['description'] != None:
+        if attributes.get('created_at') != None:
+            date = datetime.fromisoformat(attributes['created_at'])
+
+        if attributes.get('description') != None:
             desc = attributes['description']
 
-        if attributes['effect'] != None:
+        if attributes.get('effect') != None:
             effect = 'Effect: ' + attributes['effect']
 
         # print using given driver
@@ -58,18 +82,19 @@ def get_alerts(driver, route, time):
 List stops for each route in a list (only works for Markdown, output
 is hardcoded in that format currently).
 """
-def get_stoplist(routes):
+def get_stoplist(driver, routes, api_key=None):
     if routes == None:
-        print("route list must be provided when listing stops")
-        exit(1)
+        fail('route list must be provided when listing stops')
+
+    # retrieve all API results before printing anything
+    stoplists = []
+    for route in routes.split(','):
+        params = {'filter[route]': route}
+        stoplists.append((route, retrieve_from_api('stops', params, api_key)))
 
     driver.print_start()
-    for route in routes.split(','):
-        reqstr = 'stops?filter[route]=' + route
-        if API_KEY != None:
-            reqstr += '&api_key=' + API_KEY
-        stoplist = retrieve_from_api(reqstr)
+    for route, stoplist in stoplists:
         print("## Route: " + route)
-        for stop in stoplist['data']:
+        for stop in stoplist:
             print("* " + stop['attributes']['name'])
     driver.print_end()

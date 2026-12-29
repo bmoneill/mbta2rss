@@ -1,13 +1,16 @@
 import html
-
-from dominate import document
-from dominate.tags import *
+import re
+import xml.etree.ElementTree as ET
+from email.utils import format_datetime
 
 DEFAULT_TITLE = 'Unofficial MBTA Alert Feed'
 DEFAULT_DESC = 'An unofficial feed for public transit alerts in the Boston area.'
-DEFAULT_LANG = 'en_us'
+DEFAULT_LANG = 'en-us'
 DEFAULT_URL = 'https://github.com/bmoneill/mbta-rss'
 DEFAULT_DATATYPE = 'alerts'
+
+# Characters that are not allowed in XML 1.0, even when escaped
+XML_ILLEGAL = re.compile('[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]')
 
 class OutputDriver:
     """
@@ -23,7 +26,7 @@ class OutputDriver:
     def print_start(self):
         pass
 
-    def print_item(self, header, long_header='', desc='', effect='', date='', categories=['default'], guid='')
+    def print_item(self, header, long_header='', desc='', effect='', date=None, categories=['default'], guid=''):
         pass
 
     def print_end(self):
@@ -43,12 +46,14 @@ class MarkdownOutputDriver(OutputDriver):
     
     def print_start(self):
         """ Stuff to print before the main content """
-        print('# ' + title)
-        print(desc)
+        print('# ' + self.title)
+        print(self.desc)
 
-    def print_item(self, header, long_header='', desc='', effect='', date='',categories=['default'], guid=''):
+    def print_item(self, header, long_header='', desc='', effect='', date=None, categories=['default'], guid=''):
         """ Format and print alert """
-        print('## ' + header + ' (added ' + date + ')')
+        if date != None:
+            header += ' (added ' + date.strftime('%m-%d-%Y %I:%M %p') + ')'
+        print('## ' + header)
         print(long_header + '\n\n' + desc.replace('\n', '\n\n') + '\n\n')
 
 class RSSOutputDriver:
@@ -63,32 +68,42 @@ class RSSOutputDriver:
         self.lang = lang
         self.url = url
     
-    """ Stuff to print before the main content """
+    """ Add an element containing text to the given parent element """
+    def add_element(self, parent, tag, text, **attributes):
+        element = ET.SubElement(parent, tag, attributes)
+        element.text = XML_ILLEGAL.sub('', text)
+
+    """ Create the feed and its channel, nothing is printed until print_end """
     def print_start(self):
-        print('<?xml version="1.0" encoding="utf-8"?>')
-        print('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">')
-        print('<channel>')
-        print('<title>' + self.title + '</title>')
-        print('<description>' + self.desc + '</description>')
-        print('<language>' + self.lang + '</language>')
-        print('<link>' + self.url + '</link>')
+        self.rss = ET.Element('rss', version='2.0')
+        self.channel = ET.SubElement(self.rss, 'channel')
+        self.add_element(self.channel, 'title', self.title)
+        self.add_element(self.channel, 'description', self.desc)
+        self.add_element(self.channel, 'language', self.lang)
+        self.add_element(self.channel, 'link', self.url)
 
-    """ Format and print alert TODO use dominate """
-    def print_item(self, header, long_header='', desc='', effect='', date='',
+    """ Format alert and add it to the feed """
+    def print_item(self, header, long_header='', desc='', effect='', date=None,
             categories=[], guid=''):
-        content = "<pre>" + "\n\n" + html.escape(desc) + "</pre>"
+        # this is HTML, it gets escaped again when the feed is printed
+        content = ''
+        for paragraph in [long_header, effect]:
+            if paragraph != '':
+                content += '<p>' + html.escape(paragraph) + '</p>'
+        if desc != '':
+            content += '<pre>' + html.escape(desc) + '</pre>'
 
-        print('<item>')
-        print('<title>' + html.escape(header) + '</title>')
-        print('<description>' + content + '</description>')
-        print('<pubDate>' + date + '</pubDate>')
-        print('<guid>' + guid + '</guid>')
+        item = ET.SubElement(self.channel, 'item')
+        self.add_element(item, 'title', header)
+        self.add_element(item, 'description', content)
+        if date != None:
+            self.add_element(item, 'pubDate', format_datetime(date))
+        self.add_element(item, 'guid', guid, isPermaLink='false')
         for category in categories:
-            print('<category>' + category + '</category>')
-        print('</item>')
-    
+            self.add_element(item, 'category', category)
 
-    """ Stuff to print after the main content """
+    """ Print the whole feed """
     def print_end(self):
-        print('</channel>')
-        print('</rss>')
+        ET.indent(self.rss)
+        print('<?xml version="1.0" encoding="utf-8"?>')
+        print(ET.tostring(self.rss).decode())

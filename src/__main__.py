@@ -1,8 +1,12 @@
 import argparse
-import mbta2rss
-from alerts import RSSOutputDriver, MarkdownOutputDriver
+import os
 
-if __name__ == '__main__':
+from alerts import DEFAULT_TITLE, DEFAULT_DESC, DEFAULT_LANG, DEFAULT_URL, DEFAULT_DATATYPE
+from alerts import RSSOutputDriver, MarkdownOutputDriver
+from mbta2rss import fail, get_alerts, get_stoplist
+
+""" Parse the command line and run the desired function """
+def main():
     # Set defaults
     title = DEFAULT_TITLE
     desc = DEFAULT_DESC
@@ -11,7 +15,7 @@ if __name__ == '__main__':
     driver = None
 
     # Add potential arguments to parser
-    parser = argparse.ArgumentParser(description='Pull down MBTA alerts and print them out')
+    parser = argparse.ArgumentParser(prog='mbta2rss', description='Pull down MBTA alerts and print them out')
     parser.add_argument('-d', '--datatype', help="data to grab", metavar='DATATYPE')
     parser.add_argument('-o', '--output', help='set output format', metavar='OUTFMT')
     parser.add_argument('-r', '--routes', help='set route list', metavar='ROUTELIST')
@@ -37,7 +41,7 @@ if __name__ == '__main__':
     # Get the API key. We are using an environment variable for better
     # security. It's fine if this is empty/undefined as long as API
     # calls are limited in frequency.
-    API_KEY = os.getenv("API_KEY")
+    api_key = os.getenv("API_KEY")
 
     # Check for output driver
     if outfmt == None or outfmt == 'rss':
@@ -45,14 +49,15 @@ if __name__ == '__main__':
     elif outfmt == 'md':
         driver = MarkdownOutputDriver(title, desc, DEFAULT_LANG, url)
     else:
-        print("No such output driver.")
-        exit(1)
+        fail('no such output driver')
 
     # Execute desired tool/function
     if datatype == 'alerts':
-        get_alerts(driver, routes, time)
+        get_alerts(driver, routes, time, api_key)
     elif datatype == 'stops':
-        get_stoplist(routes)
+        get_stoplist(driver, routes, api_key)
     else:
-        print("No such data type.")
-        exit(1)
+        fail('no such data type')
+
+if __name__ == '__main__':
+    main()
