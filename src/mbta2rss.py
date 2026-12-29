@@ -97,7 +97,7 @@ def get_alerts(driver, route, time, api_key=None):
             date = datetime.fromisoformat(attributes['created_at'])
 
         if attributes.get('description') != None:
-            desc = attributes['description']
+            desc = attributes['description'].replace('\r\n', '\n').replace('\r', '\n')
 
         if attributes.get('effect') != None:
             effect = 'Effect: ' + attributes['effect']

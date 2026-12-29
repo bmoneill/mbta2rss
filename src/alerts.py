@@ -54,6 +54,8 @@ class MarkdownOutputDriver(OutputDriver):
         if date != None:
             header += ' (added ' + date.strftime('%m-%d-%Y %I:%M %p') + ')'
         print('## ' + header)
+        if effect != '':
+            long_header += '\n\n' + effect
         print(long_header + '\n\n' + desc.replace('\n', '\n\n') + '\n\n')
 
 class RSSOutputDriver:

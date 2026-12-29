@@ -72,7 +72,7 @@ class MarkdownTest(unittest.TestCase):
         output = get_output(MarkdownOutputDriver('Title', 'Desc'), 'Short', 'Long', 'x\ny',
             'Effect: DELAY', DATE)
         self.assertEqual(output,
-            '# Title\nDesc\n## Short (added 12-16-2026 03:30 PM)\nLong\n\nx\n\ny\n\n\n')
+            '# Title\nDesc\n## Short (added 12-16-2026 03:30 PM)\nLong\n\nEffect: DELAY\n\nx\n\ny\n\n\n')
 
     def test_missing_date(self):
         output = get_output(MarkdownOutputDriver('Title', 'Desc'), 'Short', 'Long')

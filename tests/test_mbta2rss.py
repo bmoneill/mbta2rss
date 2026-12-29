@@ -93,6 +93,11 @@ class ProgramTest(unittest.TestCase):
         self.assertEqual(self.status, 0)
         self.assertIn('## Short & <header> (added 12-16-2026 10:30 AM)\nLong & <header>\n', self.out)
 
+    def test_line_endings(self):
+        attributes = {'header': 'Long', 'description': 'a\r\nb\rc'}
+        self.run_program(['-o', 'md'], [data({'id': '1', 'attributes': attributes})])
+        self.assertTrue(self.out.endswith('## Long\nLong\n\na\n\nb\n\nc\n\n\n'))
+
     def test_empty_fields(self):
         attributes = {'short_header': '', 'header': 'Long', 'description': None, 'effect': None,
             'created_at': None}
