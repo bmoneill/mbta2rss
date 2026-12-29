@@ -11,7 +11,11 @@ to="$2"
 [ -z "$from" ] && echo "A sender must be provided" 1>&2 && exit 1
 [ -z "$to" ] && echo "A recipient must be provided" 1>&2 && exit 1
 
+# Line breaks would allow extra headers to be added
+[ "$(printf '%s' "$*" | LC_ALL=C tr -d '\r\n')" != "$*" ] &&
+    echo "Arguments must not contain line breaks" 1>&2 && exit 1
+
 [ -z "$3" ] && subject="Unofficial MBTA Alert Digest" || subject="$3"
 
-printf "From: $from\nTo: $to\nSubject: $subject\n\n\n"
+printf 'From: %s\nTo: %s\nSubject: %s\n\n' "$from" "$to" "$subject"
 cat
