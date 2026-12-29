@@ -6,7 +6,7 @@ from email.utils import format_datetime
 DEFAULT_TITLE = 'Unofficial MBTA Alert Feed'
 DEFAULT_DESC = 'An unofficial feed for public transit alerts in the Boston area.'
 DEFAULT_LANG = 'en-us'
-DEFAULT_URL = 'https://github.com/bmoneill/mbta-rss'
+DEFAULT_URL = 'https://github.com/bmoneill/mbta2rss'
 DEFAULT_DATATYPE = 'alerts'
 
 # Characters that are not allowed in XML 1.0, even when escaped
