@@ -15,15 +15,26 @@ Boston.
 
 ## Dependencies
 
+* Python 3
 * requests
 
 ## Installation
 
-Run the following as root:
+Install the Python dependencies (`make install` does not do this):
+
+```shell
+python3 -m pip install -r requirements.txt
+```
+
+Then run the following as root:
 
 ```shell
 make install
 ```
+
+This installs to `/usr/local` by default. Set `PREFIX` to install
+somewhere else (`make PREFIX=/usr install`). To run the program without
+installing it, use `python3 src [options]`.
 
 ## Usage
 
@@ -58,7 +69,7 @@ environment variable `$API_KEY`. You can request one
 Add the following to your crontab:
 
 ```crontab
-0 * * * * API_KEY="$MYAPIKEY" /usr/bin/mbta2rss >$HOSTDIR/rss.xml
+0 * * * * API_KEY="$MYAPIKEY" /usr/local/bin/mbta2rss >$HOSTDIR/rss.xml
 ```
 
 ### Emailing Digests
