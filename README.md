@@ -31,7 +31,7 @@ make install
 
 Run `mbta2rss >out.xml`. Then you can open the XML file in your
 favorite RSS feed reader. An API key can be placed in the
-environment variable `$APIKEY`. You can request one
+environment variable `$API_KEY`. You can request one
 [here](https://api-v3.mbta.com/).
 
 ### Options
@@ -58,7 +58,7 @@ environment variable `$APIKEY`. You can request one
 Add the following to your crontab:
 
 ```crontab
-0 * * * * APIKEY="$MYAPIKEY" /usr/bin/mbta2rss >$HOSTDIR/rss.xml
+0 * * * * API_KEY="$MYAPIKEY" /usr/bin/mbta2rss >$HOSTDIR/rss.xml
 ```
 
 ### Emailing Digests
@@ -85,7 +85,7 @@ It is possible to make a HTML webpage (no CSS included by default) for the web
 using the Markdown output format and piping it into a Markdown to HTML filter.
 
 ```shell
-APIKEY="$MYAPIKEY" mbta2rss -o md | smu >out.html
+API_KEY="$MYAPIKEY" mbta2rss -o md | smu >out.html
 ```
 
 ## Important Notes
