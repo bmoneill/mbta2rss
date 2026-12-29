@@ -1,8 +1,12 @@
 import argparse
-import mbta2rss
-from alerts import RSSOutputDriver, MarkdownOutputDriver
+import os
 
-if __name__ == '__main__':
+from alerts import DEFAULT_TITLE, DEFAULT_DESC, DEFAULT_LANG, DEFAULT_URL, DEFAULT_DATATYPE
+from alerts import RSSOutputDriver, MarkdownOutputDriver
+from mbta2rss import get_alerts, get_stoplist
+
+""" Parse the command line and run the desired function """
+def main():
     # Set defaults
     title = DEFAULT_TITLE
     desc = DEFAULT_DESC
@@ -56,3 +60,6 @@ if __name__ == '__main__':
     else:
         print("No such data type.")
         exit(1)
+
+if __name__ == '__main__':
+    main()
