@@ -53,7 +53,7 @@ environment variable `$API_KEY`. You can request one
 * `-r routes`: Set route(s) to look for (comma separated)
 * `-t time`: Set time filter to show alerts active at that time
   (default shows all times, "NOW" for alerts in effect now, must be in
-  ISO 8601 time format).
+  ISO 8601 time format with a UTC offset).
 * `-T title`: document/feed title
 * `-D description`: document/feed description
 * `-U url`: upstream URL for RSS feed

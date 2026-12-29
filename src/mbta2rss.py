@@ -38,13 +38,28 @@ def retrieve_from_api(req, params, api_key=None):
 
     return output['data']
 
+""" Check a time given by the user and return it in a format that the API accepts """
+def format_time(time):
+    if time == 'NOW':
+        return time
+
+    # the API ignores times it can't parse, and returns alerts for all times
+    try:
+        dt = datetime.fromisoformat(time)
+    except ValueError:
+        dt = None
+    if dt == None or dt.tzinfo == None:
+        fail('time must be NOW or an ISO 8601 time with a UTC offset')
+
+    return dt.isoformat()
+
 """ Facilitates conversion of alerts from the JSON API into the desired format. """
 def get_alerts(driver, route, time, api_key=None):
     params = {}
 
     if time != None:
         # only list alerts in effect at a given time
-        params['filter[datetime]'] = time
+        params['filter[datetime]'] = format_time(time)
     if route != None:
         # filter to certain routes
         params['filter[route]'] = route

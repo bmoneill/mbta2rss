@@ -118,6 +118,20 @@ class ProgramTest(unittest.TestCase):
         self.assertEqual(url, 'https://api-v3.mbta.com/alerts?filter%5Bdatetime%5D='
             '2026-12-29T10%3A00%3A00%2B01%3A00&filter%5Broute%5D=Red%2C66')
 
+    def test_time(self):
+        # the API ignores times without seconds, so they need to be added
+        for time, expected in [('NOW', 'NOW'),
+                ('2026-12-29T10:00-05:00', '2026-12-29T10:00:00-05:00'),
+                ('2026-12-29 10:00:00Z', '2026-12-29T10:00:00+00:00')]:
+            self.run_program(['-t', time], [data()])
+            self.assertEqual(self.status, 0)
+            self.assertEqual(self.get.call_args[1]['params'], {'filter[datetime]': expected})
+
+    def test_bad_time(self):
+        for time in ['garbage', 'now', '', '2026-12-29', '2026-12-29T10:00:00']:
+            self.run_program(['-t', time], [])
+            self.assert_failed('time must be NOW or an ISO 8601 time with a UTC offset')
+
     def test_no_key(self):
         self.run_program([], [data()], key='')
         self.assertEqual(self.get.call_args[1]['headers'], {})
