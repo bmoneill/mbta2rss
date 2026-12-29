@@ -64,19 +64,24 @@ Add the following to your crontab:
 ### Emailing Digests
 
 An example of emailing a Markdown-formatted digest using the `headmail` filter
-script and `sendmail`:
+script and [msmtp](https://marlam.de/msmtp/), where `$ACCOUNT` is an account in
+your msmtp configuration:
 
 ```shell
-APIKEY="$MYAPIKEY" mbta2rss -o md -r "Red,Green-E,66" -t "NOW" | headmail "$FROM" "$TO" | \
-    sendmail -a "$ACCOUNT" -t "$TO"
+API_KEY="$MYAPIKEY" mbta2rss -o md -r "Red,Green-E,66" -t "NOW" | headmail "$FROM" "$TO" | \
+    msmtp -a "$ACCOUNT" -t
 ```
 
+The recipient is read from the `To` header. `headmail` also takes an optional
+subject and content type (default is `text/plain`).
+
 If you wanted to convert it to HTML first, a Markdown to HTML filter must be
-used (like [smu](https://github.com/Gottox/smu)):
+used (like [smu](https://github.com/Gottox/smu)), and the content type must be
+`text/html`. An empty subject means the default subject:
 
 ```shell
-APIKEY="$MYAPIKEY" mbta2rss -o md -r "Red,Green-E,66" -t "NOW" | smu | headmail "$FROM" "$TO" | \
-    sendmail -a "$MSMTPACCOUNT" -t "$TO"
+API_KEY="$MYAPIKEY" mbta2rss -o md -r "Red,Green-E,66" -t "NOW" | smu | \
+    headmail "$FROM" "$TO" "" "text/html" | msmtp -a "$ACCOUNT" -t
 ```
 
 ### Publishing Alerts
