@@ -62,7 +62,7 @@ def get_alerts(driver, route, time, api_key=None):
         guid = alert['id']
 
         long_header = attributes.get('header') or ''
-        header = attributes.get('short_header') or ''
+        header = attributes.get('short_header') or long_header # short_header can be empty
 
         if attributes.get('created_at') != None:
             date = datetime.fromisoformat(attributes['created_at'])
