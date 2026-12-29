@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13", "3.15"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Check syntax
+        run: python3 -m compileall -q src
+      - name: Install requirements
+        run: python3 -m pip install -r requirements.txt
+      - name: Run tests
+        run: python3 -m unittest discover -s tests
+      - name: Install and uninstall
+        run: |
+          make install PREFIX="$RUNNER_TEMP/prefix"
+          "$RUNNER_TEMP/prefix/bin/mbta2rss" --help
+          make uninstall PREFIX="$RUNNER_TEMP/prefix"
+          test -z "$(find "$RUNNER_TEMP/prefix" -type f)"
+      - name: Install into DESTDIR
+        run: |
+          make install DESTDIR="$RUNNER_TEMP/dest" PREFIX=/usr
+          grep -F '"/usr/lib/mbta2rss"' "$RUNNER_TEMP/dest/usr/bin/mbta2rss"
+          test -x "$RUNNER_TEMP/dest/usr/bin/headmail"
+          test -f "$RUNNER_TEMP/dest/usr/share/man/man1/mbta2rss.1"
