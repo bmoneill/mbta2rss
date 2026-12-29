@@ -2,14 +2,18 @@ from datetime import datetime
 import requests
 
 API_URL = 'https://api-v3.mbta.com/'
-API_KEY = ''
 
 """ Sends a request to the API and return the JSON output """
-def retrieve_from_api(req):
-    return requests.get('https://api-v3.mbta.com/' + req).json()
+def retrieve_from_api(req, api_key=None):
+    headers = {}
+    if api_key:
+        # use an API key for more requests per minute
+        headers['x-api-key'] = api_key
+
+    return requests.get(API_URL + req, headers=headers).json()
 
 """ Facilitates conversion of alerts from the JSON API into the desired format. """
-def get_alerts(driver, route, time):
+def get_alerts(driver, route, time, api_key=None):
     driver.print_start()
 
     req_str = 'alerts'
@@ -19,17 +23,13 @@ def get_alerts(driver, route, time):
         # only list alerts in effect at a given time
         req_str += character + 'filter[datetime]=' + time
         character = '&'
-    if API_KEY != None:
-        # use an API key for more requests per minute
-        req_str += character + 'api_key=' + API_KEY
-        character = '&'
     if route != None:
         # filter to certain routes
         req_str += character + 'filter[route]=' + route
         character = '&'
 
     # retrieve API result using the formatted request
-    alerts = retrieve_from_api(req_str)
+    alerts = retrieve_from_api(req_str, api_key)
 
     for alert in alerts['data']:
         attributes = alert['attributes']
@@ -58,7 +58,7 @@ def get_alerts(driver, route, time):
 List stops for each route in a list (only works for Markdown, output
 is hardcoded in that format currently).
 """
-def get_stoplist(driver, routes):
+def get_stoplist(driver, routes, api_key=None):
     if routes == None:
         print("route list must be provided when listing stops")
         exit(1)
@@ -66,9 +66,7 @@ def get_stoplist(driver, routes):
     driver.print_start()
     for route in routes.split(','):
         reqstr = 'stops?filter[route]=' + route
-        if API_KEY != None:
-            reqstr += '&api_key=' + API_KEY
-        stoplist = retrieve_from_api(reqstr)
+        stoplist = retrieve_from_api(reqstr, api_key)
         print("## Route: " + route)
         for stop in stoplist['data']:
             print("* " + stop['attributes']['name'])

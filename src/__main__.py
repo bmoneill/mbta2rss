@@ -41,7 +41,7 @@ def main():
     # Get the API key. We are using an environment variable for better
     # security. It's fine if this is empty/undefined as long as API
     # calls are limited in frequency.
-    API_KEY = os.getenv("API_KEY")
+    api_key = os.getenv("API_KEY")
 
     # Check for output driver
     if outfmt == None or outfmt == 'rss':
@@ -54,9 +54,9 @@ def main():
 
     # Execute desired tool/function
     if datatype == 'alerts':
-        get_alerts(driver, routes, time)
+        get_alerts(driver, routes, time, api_key)
     elif datatype == 'stops':
-        get_stoplist(driver, routes)
+        get_stoplist(driver, routes, api_key)
     else:
         print("No such data type.")
         exit(1)
