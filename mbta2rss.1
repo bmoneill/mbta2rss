@@ -44,7 +44,8 @@ Specify the format of the data output. (rss or md) By default, RSS
 .BR \-r ", " \-\-routes " " \fIroutes\fR
 Filter routes. Routes are listed in a comma-separated list, like so:
 "86,34E,Green-E,Orange"... Green Line routes are formatted as such:
-Green-B, Green-C, Green-D, Green-E.
+Green-B, Green-C, Green-D, Green-E. A warning is printed to standard
+error for routes that the API does not have.
 .TP
 .BR \-t ", " \-\-time " " \fItime\fR
 Set the time to check alerts for (ISO 8601 time format with a UTC

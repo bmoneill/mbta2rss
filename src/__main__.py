@@ -55,6 +55,8 @@ def main():
     if datatype == 'alerts':
         get_alerts(driver, routes, time, api_key)
     elif datatype == 'stops':
+        if outfmt != 'md':
+            fail('stop lists are only available in Markdown, use -o md')
         get_stoplist(driver, routes, api_key)
     else:
         fail('no such data type')

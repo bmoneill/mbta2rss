@@ -38,16 +38,45 @@ def retrieve_from_api(req, params, api_key=None):
 
     return output['data']
 
+""" Split a route list given by the user, and warn about routes that the API doesn't have """
+def parse_routes(routes, api_key=None):
+    routes = [route.strip() for route in routes.split(',') if route.strip() != '']
+    if routes == []:
+        fail('route list is empty')
+
+    # only a warning, so that one bad route doesn't stop the whole feed
+    known = [route['id'] for route in retrieve_from_api('routes', {'filter[id]': ','.join(routes)}, api_key)]
+    for route in routes:
+        if route not in known:
+            print('mbta2rss: warning: unknown route: ' + route, file=sys.stderr)
+
+    return routes
+
+""" Check a time given by the user and return it in a format that the API accepts """
+def format_time(time):
+    if time == 'NOW':
+        return time
+
+    # the API ignores times it can't parse, and returns alerts for all times
+    try:
+        dt = datetime.fromisoformat(time)
+    except ValueError:
+        dt = None
+    if dt == None or dt.tzinfo == None:
+        fail('time must be NOW or an ISO 8601 time with a UTC offset')
+
+    return dt.isoformat()
+
 """ Facilitates conversion of alerts from the JSON API into the desired format. """
 def get_alerts(driver, route, time, api_key=None):
     params = {}
 
     if time != None:
         # only list alerts in effect at a given time
-        params['filter[datetime]'] = time
+        params['filter[datetime]'] = format_time(time)
     if route != None:
         # filter to certain routes
-        params['filter[route]'] = route
+        params['filter[route]'] = ','.join(parse_routes(route, api_key))
 
     # retrieve API result before printing anything
     alerts = retrieve_from_api('alerts', params, api_key)
@@ -68,7 +97,7 @@ def get_alerts(driver, route, time, api_key=None):
             date = datetime.fromisoformat(attributes['created_at'])
 
         if attributes.get('description') != None:
-            desc = attributes['description']
+            desc = attributes['description'].replace('\r\n', '\n').replace('\r', '\n')
 
         if attributes.get('effect') != None:
             effect = 'Effect: ' + attributes['effect']
@@ -88,7 +117,7 @@ def get_stoplist(driver, routes, api_key=None):
 
     # retrieve all API results before printing anything
     stoplists = []
-    for route in routes.split(','):
+    for route in parse_routes(routes, api_key):
         params = {'filter[route]': route}
         stoplists.append((route, retrieve_from_api('stops', params, api_key)))
 
