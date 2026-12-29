@@ -58,7 +58,7 @@ def get_alerts(driver, route, time):
 List stops for each route in a list (only works for Markdown, output
 is hardcoded in that format currently).
 """
-def get_stoplist(routes):
+def get_stoplist(driver, routes):
     if routes == None:
         print("route list must be provided when listing stops")
         exit(1)

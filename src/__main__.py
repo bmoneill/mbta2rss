@@ -56,7 +56,7 @@ def main():
     if datatype == 'alerts':
         get_alerts(driver, routes, time)
     elif datatype == 'stops':
-        get_stoplist(routes)
+        get_stoplist(driver, routes)
     else:
         print("No such data type.")
         exit(1)
