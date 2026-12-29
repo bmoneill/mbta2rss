@@ -43,6 +43,10 @@ def response(body, status=200):
 def data(*items):
     return response(json.dumps({'data': list(items)}))
 
+""" Make an API response containing routes with the given IDs """
+def routes(*ids):
+    return data(*[{'id': route} for route in ids])
+
 """ Make a stop """
 def stop(name):
     return {'attributes': {'name': name}}
@@ -104,19 +108,40 @@ class ProgramTest(unittest.TestCase):
 
     def test_stops(self):
         self.run_program(['-d', 'stops', '-o', 'md', '-r', 'Red,Orange'],
-            [data(stop('Alewife'), stop('Davis')), data(stop('Oak Grove'))])
+            [routes('Red', 'Orange'), data(stop('Alewife'), stop('Davis')), data(stop('Oak Grove'))])
         self.assertEqual(self.status, 0)
         self.assertTrue(self.out.endswith(
             '## Route: Red\n* Alewife\n* Davis\n## Route: Orange\n* Oak Grove\n'))
 
     def test_request(self):
-        self.run_program(['-r', 'Red,66', '-t', '2026-12-29T10:00:00+01:00'], [data()])
+        self.run_program(['-r', 'Red,66', '-t', '2026-12-29T10:00:00+01:00'], [routes('Red', '66'), data()])
         args, kwargs = self.get.call_args
         self.assertEqual(kwargs['headers'], {'x-api-key': KEY})
         self.assertGreater(kwargs['timeout'], 0)
         url = requests.Request('GET', args[0], params=kwargs['params']).prepare().url
         self.assertEqual(url, 'https://api-v3.mbta.com/alerts?filter%5Bdatetime%5D='
             '2026-12-29T10%3A00%3A00%2B01%3A00&filter%5Broute%5D=Red%2C66')
+
+    def test_route_list(self):
+        # spaces and empty routes are left out
+        self.run_program(['-r', ' Red, Orange,,'], [routes('Red', 'Orange'), data()])
+        self.assertEqual((self.status, self.err), (0, ''))
+        self.assertEqual(self.get.call_args_list[0][1]['params'], {'filter[id]': 'Red,Orange'})
+        self.assertEqual(self.get.call_args_list[1][1]['params'], {'filter[route]': 'Red,Orange'})
+        self.run_program(['-d', 'stops', '-o', 'md', '-r', 'Red, '], [routes('Red'), data(stop('Alewife'))])
+        self.assertEqual(self.get.call_count, 2)
+        self.assertTrue(self.out.endswith('## Route: Red\n* Alewife\n'))
+
+    def test_empty_route_list(self):
+        for args in [[], ['-d', 'stops', '-o', 'md']]:
+            self.run_program(args + ['-r', ' ,'], [])
+            self.assert_failed('route list is empty')
+
+    def test_unknown_route(self):
+        self.run_program(['-r', 'Red,Orng'], [routes('Red'), data(ALERT)])
+        self.assertEqual(self.status, 0)
+        self.assertEqual(self.err, 'mbta2rss: warning: unknown route: Orng\n')
+        self.assertEqual(ET.fromstring(self.out).findtext('channel/item/guid'), '123')
 
     def test_time(self):
         # the API ignores times without seconds, so they need to be added
@@ -166,7 +191,7 @@ class ProgramTest(unittest.TestCase):
     def test_stops_error(self):
         # the second route fails, so the first one should not be printed either
         self.run_program(['-d', 'stops', '-o', 'md', '-r', 'Red,Orange'],
-            [data(stop('Alewife')), response('', 429)])
+            [routes('Red', 'Orange'), data(stop('Alewife')), response('', 429)])
         self.assert_failed('the API returned HTTP status 429')
 
     def test_bad_arguments(self):
