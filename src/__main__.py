@@ -15,7 +15,7 @@ def main():
     driver = None
 
     # Add potential arguments to parser
-    parser = argparse.ArgumentParser(description='Pull down MBTA alerts and print them out')
+    parser = argparse.ArgumentParser(prog='mbta2rss', description='Pull down MBTA alerts and print them out')
     parser.add_argument('-d', '--datatype', help="data to grab", metavar='DATATYPE')
     parser.add_argument('-o', '--output', help='set output format', metavar='OUTFMT')
     parser.add_argument('-r', '--routes', help='set route list', metavar='ROUTELIST')
