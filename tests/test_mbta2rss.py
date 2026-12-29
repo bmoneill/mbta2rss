@@ -160,8 +160,11 @@ class ProgramTest(unittest.TestCase):
         self.assert_failed('no such output driver')
         self.run_program(['-d', 'trains'], [])
         self.assert_failed('no such data type')
-        self.run_program(['-d', 'stops'], [])
+        self.run_program(['-d', 'stops', '-o', 'md'], [])
         self.assert_failed('route list must be provided when listing stops')
+        for args in [[], ['-o', 'rss']]:
+            self.run_program(['-d', 'stops', '-r', 'Red'] + args, [])
+            self.assert_failed('stop lists are only available in Markdown, use -o md')
 
     def test_help(self):
         self.run_program(['--help'], [])

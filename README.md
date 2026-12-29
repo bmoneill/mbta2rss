@@ -47,7 +47,8 @@ environment variable `$API_KEY`. You can request one
 
 ### Options
 
-* `-d datatype`: choose type of data to grab (alerts or stops, default is alerts)
+* `-d datatype`: choose type of data to grab (alerts or stops, default is alerts,
+  stops needs `-r` and `-o md`)
 * `-o fmt`: Set output format (rss or md, default is rss).
 * `-r routes`: Set route(s) to look for (comma separated)
 * `-t time`: Set time filter to show alerts active at that time
