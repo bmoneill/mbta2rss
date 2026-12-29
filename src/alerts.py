@@ -23,7 +23,7 @@ class OutputDriver:
     def print_start(self):
         pass
 
-    def print_item(self, header, long_header='', desc='', effect='', date='', categories=['default'], guid='')
+    def print_item(self, header, long_header='', desc='', effect='', date='', categories=['default'], guid=''):
         pass
 
     def print_end(self):
