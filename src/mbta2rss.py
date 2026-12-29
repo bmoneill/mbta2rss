@@ -57,18 +57,20 @@ def get_alerts(driver, route, time, api_key=None):
         attributes = alert['attributes']
         desc = ''
         effect = ''
+        date = None
         categories = [] # TODO currently unused, how to implement?
         guid = alert['id']
 
-        header = attributes['short_header'] # this should always be non-empty
-        long_header = attributes['header'] # this should always be non-empty
-        dt = datetime.fromisoformat(attributes['created_at'])
-        date = dt.strftime('%m-%d-%Y %I:%M %p')
+        long_header = attributes.get('header') or ''
+        header = attributes.get('short_header') or ''
 
-        if attributes['description'] != None:
+        if attributes.get('created_at') != None:
+            date = datetime.fromisoformat(attributes['created_at'])
+
+        if attributes.get('description') != None:
             desc = attributes['description']
 
-        if attributes['effect'] != None:
+        if attributes.get('effect') != None:
             effect = 'Effect: ' + attributes['effect']
 
         # print using given driver
