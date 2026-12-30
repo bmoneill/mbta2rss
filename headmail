@@ -20,6 +20,25 @@ encode() {
         END { printf "?=" }'
 }
 
+# Encode the names in a list of addresses, but not the addresses themselves
+encode_names() {
+    [ -z "$(printf '%s' "$1" | LC_ALL=C tr -d '\001-\177')" ] && printf '%s' "$1" && return
+    rest="$1"
+    while [ -n "$rest" ]; do
+        case "$rest" in
+            ' '*) rest="${rest# }"; continue;;
+            '"'*'"'*) name="${rest#?}"; rest="${name#*\"}"; name="${name%%\"*}"; quote='"';;
+            *) name="${rest%%[<,]*}"; rest="${rest#"$name"}"; name="${name% }"; quote='';;
+        esac
+        # what is left before the next comma is the address
+        addr="${rest%%,*}"
+        case "$rest" in *,*) rest="${rest#*,}"; comma=', ';; *) rest=''; comma='';; esac
+        [ -n "$addr" ] && encoded="$(encode "$name")" || encoded="$name"
+        [ "$encoded" = "$name" ] && encoded="$quote$name$quote"
+        printf '%s%s%s' "$encoded" "${addr:+ ${addr# }}" "$comma"
+    done
+}
+
 [ -z "$from" ] && echo "A sender must be provided" 1>&2 && exit 1
 [ -z "$to" ] && echo "A recipient must be provided" 1>&2 && exit 1
 
@@ -34,7 +53,7 @@ encode() {
 body="$(cat)"
 [ -z "$body" ] && echo "No input, not adding a header" 1>&2 && exit 1
 
-printf 'From: %s\nTo: %s\nSubject: %s\n' "$from" "$to" "$(encode "$subject")"
+printf 'From: %s\nTo: %s\nSubject: %s\n' "$(encode_names "$from")" "$(encode_names "$to")" "$(encode "$subject")"
 printf 'MIME-Version: 1.0\nContent-Type: %s; charset=utf-8\n' "$ctype"
 printf 'Content-Transfer-Encoding: 8bit\n\n'
 printf '%s\n' "$body"
