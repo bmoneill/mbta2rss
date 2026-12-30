@@ -75,8 +75,10 @@ environment variable `$API_KEY`. You can request one
 Add the following to your crontab:
 
 ```crontab
-0 * * * * API_KEY="$MYAPIKEY" /usr/local/bin/mbta2rss >$HOSTDIR/rss.xml
+0 * * * * API_KEY="$MYAPIKEY" /usr/local/bin/mbta2rss >$HOSTDIR/rss.tmp && mv $HOSTDIR/rss.tmp $HOSTDIR/rss.xml
 ```
+
+The old feed is kept if `mbta2rss` fails.
 
 ### Emailing Digests
 
@@ -90,7 +92,8 @@ API_KEY="$MYAPIKEY" mbta2rss -o md -r "Red,Green-E,66" -t "NOW" | headmail "$FRO
 ```
 
 The recipient is read from the `To` header. `headmail` also takes an optional
-subject and content type (default is `text/plain`).
+subject and content type (default is `text/plain`). If `mbta2rss` fails,
+`headmail` gets no input and prints no header, so no email is sent.
 
 If you wanted to convert it to HTML first, a Markdown to HTML filter must be
 used (like [smu](https://github.com/Gottox/smu)), and the content type must be

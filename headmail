@@ -3,11 +3,22 @@
 # Description: This adds a mail header to input.
 # Usage: headmail from to [subject] [type]
 # Author: Ben O'Neill <ben@oneill.sh>
-# Copyright: Copyright (C) 2019-2021 Ben O'Neill <oneill.sh>. Licensed under
+# Copyright: Copyright (C) 2019-2025 Ben O'Neill <oneill.sh>. Licensed under
 # MIT License.
 
 from="$1"
 to="$2"
+
+# Encode header text that is not ASCII (RFC 2047). Encoded words have a length
+# limit, so start another one if needed, but never inside of a character.
+encode() {
+    [ -z "$(printf '%s' "$1" | LC_ALL=C tr -d '\001-\177')" ] && printf '%s' "$1" && return
+    printf '%s' "$1" | od -An -v -tx1 | tr -s ' \t' '\n\n' | awk '
+        BEGIN { printf "=?UTF-8?Q?" }
+        n >= 42 && /^[0-7c-f]/ { printf "?=\n =?UTF-8?Q?"; n = 0 }
+        /./ { printf "=%s", toupper($0); n += 3 }
+        END { printf "?=" }'
+}
 
 [ -z "$from" ] && echo "A sender must be provided" 1>&2 && exit 1
 [ -z "$to" ] && echo "A recipient must be provided" 1>&2 && exit 1
@@ -19,7 +30,11 @@ to="$2"
 [ -z "$3" ] && subject="Unofficial MBTA Alert Digest" || subject="$3"
 [ -z "$4" ] && ctype="text/plain" || ctype="$4"
 
-printf 'From: %s\nTo: %s\nSubject: %s\n' "$from" "$to" "$subject"
+# Without a header there is no recipient, so nothing is sent
+body="$(cat)"
+[ -z "$body" ] && echo "No input, not adding a header" 1>&2 && exit 1
+
+printf 'From: %s\nTo: %s\nSubject: %s\n' "$from" "$to" "$(encode "$subject")"
 printf 'MIME-Version: 1.0\nContent-Type: %s; charset=utf-8\n' "$ctype"
 printf 'Content-Transfer-Encoding: 8bit\n\n'
-cat
+printf '%s\n' "$body"
