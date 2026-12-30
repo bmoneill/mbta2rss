@@ -36,6 +36,11 @@ This installs to `/usr/local` by default. Set `PREFIX` to install
 somewhere else (`make PREFIX=/usr install`). To run the program without
 installing it, use `python3 src [options]`.
 
+The installed program uses the first `python3` in `$PATH`. Cron often has
+a different `$PATH`, so it may find a Python without requests. Set
+`PYTHON` to always use the one you have now
+(`make PYTHON="$(command -v python3)" install`).
+
 ## Usage
 
 ### Basics
