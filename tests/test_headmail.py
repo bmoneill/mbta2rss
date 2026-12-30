@@ -3,6 +3,8 @@ import email.policy
 import os
 import subprocess
 import unittest
+from email.header import decode_header, make_header
+from email.utils import getaddresses
 
 HEADMAIL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'headmail')
 
@@ -52,10 +54,11 @@ class HeadmailTest(unittest.TestCase):
                     [('', 'b@example.com'), ('', 'c@example.com'), (name * 5, 'a@example.com')])]:
             res = run_headmail(value, value)
             self.assertTrue(res.stdout.isascii())
-            msg = email.message_from_bytes(res.stdout, policy=email.policy.default)
+            msg = email.message_from_bytes(res.stdout)
             for header in ['From', 'To']:
-                self.assertEqual([(a.display_name, a.addr_spec) for a in msg[header].addresses], expected)
-                self.assertEqual(msg[header].defects, ())
+                # the parser of the default policy adds spaces to long names in Python 3.11
+                self.assertEqual([(str(make_header(decode_header(name))), address)
+                    for name, address in getaddresses([msg[header]])], expected)
 
     def test_address_without_name(self):
         value = 'jos\u00e9@example.com, b@example.com'
