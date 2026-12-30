@@ -1,7 +1,7 @@
 .POSIX:
 include config.mk
 
-all: install
+all:
 
 install:
 	@case "${PREFIX}/" in /*) ;; *) echo "PREFIX must be an absolute path" 1>&2; exit 1;; esac
