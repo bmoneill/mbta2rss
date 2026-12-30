@@ -41,6 +41,30 @@ class HeadmailTest(unittest.TestCase):
             self.assertEqual(msg['Subject'], subject)
             self.assertEqual(msg['Subject'].defects, ())
 
+    def test_names(self):
+        name = 'Jos\u00e9 N\u00fa\u00f1ez'
+        for value, expected in [
+                (name + ' <a@example.com>', [(name, 'a@example.com')]),
+                ('"' + name + ', Jr." <a@example.com>', [(name + ', Jr.', 'a@example.com')]),
+                (name + '<a@example.com>,b@example.com, "C, D" <c@example.com>, E F <e@example.com>',
+                    [(name, 'a@example.com'), ('', 'b@example.com'), ('C, D', 'c@example.com'), ('E F', 'e@example.com')]),
+                ('b@example.com, <c@example.com>, ' + name * 5 + ' <a@example.com>',
+                    [('', 'b@example.com'), ('', 'c@example.com'), (name * 5, 'a@example.com')])]:
+            res = run_headmail(value, value)
+            self.assertTrue(res.stdout.isascii())
+            msg = email.message_from_bytes(res.stdout, policy=email.policy.default)
+            for header in ['From', 'To']:
+                self.assertEqual([(a.display_name, a.addr_spec) for a in msg[header].addresses], expected)
+                self.assertEqual(msg[header].defects, ())
+
+    def test_address_without_name(self):
+        value = 'jos\u00e9@example.com, b@example.com'
+        self.assertIn(('To: ' + value + '\n').encode(), run_headmail('a@example.com', value).stdout)
+
+    def test_ascii_names(self):
+        value = '"A \\"B\\", C" <a@example.com>,  b@example.com'
+        self.assertIn(('To: ' + value + '\n').encode(), run_headmail('a@example.com', value).stdout)
+
     def test_empty_input(self):
         for body in ['', '\n\n']:
             res = run_headmail('a@example.com', 'b@example.com', body=body)
