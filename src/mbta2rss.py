@@ -69,6 +69,16 @@ def format_time(time):
 
     return dt.isoformat()
 
+""" Format the first of the times that an alert is active, there can be hundreds of them """
+def format_period(periods):
+    period = 'Active:'
+    for word, key in [('from', 'start'), ('until', 'end')]:
+        if periods[0].get(key) != None:
+            period += ' ' + word + ' ' + datetime.fromisoformat(periods[0][key]).strftime('%m-%d-%Y %I:%M %p')
+    if len(periods) > 1:
+        period += ' (and ' + str(len(periods) - 1) + ' more)'
+    return period
+
 """ Facilitates conversion of alerts from the JSON API into the desired format. """
 def get_alerts(driver, route, time, api_key=None):
     params = {}
@@ -91,6 +101,8 @@ def get_alerts(driver, route, time, api_key=None):
         date = None
         categories = [] # TODO currently unused, how to implement?
         guid = alert['id']
+        details = []
+        url = attributes.get('url') or ''
 
         long_header = attributes.get('header') or ''
         header = attributes.get('short_header') or long_header # short_header can be empty
@@ -104,8 +116,17 @@ def get_alerts(driver, route, time, api_key=None):
         if attributes.get('effect') != None:
             effect = 'Effect: ' + attributes['effect']
 
+        if attributes.get('cause') not in [None, 'UNKNOWN_CAUSE']:
+            details.append('Cause: ' + attributes['cause'])
+
+        if attributes.get('severity') != None:
+            details.append('Severity: ' + str(attributes['severity']) + ' of 10')
+
+        if attributes.get('active_period'):
+            details.append(format_period(attributes['active_period']))
+
         # print using given driver
-        driver.print_item(header, long_header, desc, effect, date, categories, guid)
+        driver.print_item(header, long_header, desc, effect, date, categories, guid, details, url)
 
     driver.print_end()
 

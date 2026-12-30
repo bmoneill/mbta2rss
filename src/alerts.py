@@ -26,7 +26,8 @@ class OutputDriver:
     def print_start(self):
         pass
 
-    def print_item(self, header, long_header='', desc='', effect='', date=None, categories=['default'], guid=''):
+    def print_item(self, header, long_header='', desc='', effect='', date=None, categories=['default'], guid='',
+            details=[], url=''):
         pass
 
     def print_end(self):
@@ -49,13 +50,17 @@ class MarkdownOutputDriver(OutputDriver):
         print('# ' + self.title)
         print(self.desc)
 
-    def print_item(self, header, long_header='', desc='', effect='', date=None, categories=['default'], guid=''):
+    def print_item(self, header, long_header='', desc='', effect='', date=None, categories=['default'], guid='',
+            details=[], url=''):
         """ Format and print alert """
         if date != None:
             header += ' (added ' + date.strftime('%m-%d-%Y %I:%M %p') + ')'
         print('## ' + header)
-        if effect != '':
-            long_header += '\n\n' + effect
+        if url != '':
+            details = details + ['More information: ' + url]
+        for paragraph in [effect] + details:
+            if paragraph != '':
+                long_header += '\n\n' + paragraph
         print(long_header + '\n\n' + desc.replace('\n', '\n\n') + '\n\n')
 
 class RSSOutputDriver:
@@ -86,10 +91,10 @@ class RSSOutputDriver:
 
     """ Format alert and add it to the feed """
     def print_item(self, header, long_header='', desc='', effect='', date=None,
-            categories=[], guid=''):
+            categories=[], guid='', details=[], url=''):
         # this is HTML, it gets escaped again when the feed is printed
         content = ''
-        for paragraph in [long_header, effect]:
+        for paragraph in [long_header, effect] + details:
             if paragraph != '':
                 content += '<p>' + html.escape(paragraph) + '</p>'
         if desc != '':
@@ -98,6 +103,8 @@ class RSSOutputDriver:
         item = ET.SubElement(self.channel, 'item')
         self.add_element(item, 'title', header)
         self.add_element(item, 'description', content)
+        if url != '':
+            self.add_element(item, 'link', url)
         if date != None:
             self.add_element(item, 'pubDate', format_datetime(date))
         self.add_element(item, 'guid', guid, isPermaLink='false')

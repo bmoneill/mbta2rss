@@ -93,6 +93,35 @@ class ProgramTest(unittest.TestCase):
         self.assertEqual(self.status, 0)
         self.assertIn('## Short & <header> (added 12-16-2026 10:30 AM)\nLong & <header>\n', self.out)
 
+    def test_details(self):
+        attributes = {'header': 'Long', 'cause': 'MAINTENANCE', 'severity': 3, 'url': 'https://example.com/?a&b',
+            'active_period': [{'start': '2026-12-30T07:00:00-05:00', 'end': '2026-12-31T03:00:00-05:00'}] * 3}
+        alert = {'id': '1', 'attributes': attributes}
+        period = 'Active: from 12-30-2026 07:00 AM until 12-31-2026 03:00 AM (and 2 more)'
+        self.run_program([], [data(alert)])
+        item = ET.fromstring(self.out).find('channel/item')
+        self.assertEqual(item.findtext('link'), 'https://example.com/?a&b')
+        self.assertEqual(item.findtext('description'),
+            '<p>Long</p><p>Cause: MAINTENANCE</p><p>Severity: 3 of 10</p><p>' + period + '</p>')
+        self.run_program(['-o', 'md'], [data(alert)])
+        self.assertTrue(self.out.endswith('## Long\nLong\n\nCause: MAINTENANCE\n\nSeverity: 3 of 10\n\n' + period
+            + '\n\nMore information: https://example.com/?a&b\n\n\n\n\n'))
+
+    def test_empty_details(self):
+        attributes = {'header': 'Long', 'cause': 'UNKNOWN_CAUSE', 'severity': None, 'url': None,
+            'active_period': []}
+        self.run_program([], [data({'id': '1', 'attributes': attributes})])
+        item = ET.fromstring(self.out).find('channel/item')
+        self.assertIsNone(item.find('link'))
+        self.assertEqual(item.findtext('description'), '<p>Long</p>')
+
+    def test_open_period(self):
+        attributes = {'header': 'Long', 'severity': 0,
+            'active_period': [{'start': '2026-12-30T07:00:00-05:00', 'end': None}]}
+        self.run_program([], [data({'id': '1', 'attributes': attributes})])
+        self.assertEqual(ET.fromstring(self.out).findtext('channel/item/description'),
+            '<p>Long</p><p>Severity: 0 of 10</p><p>Active: from 12-30-2026 07:00 AM</p>')
+
     def test_line_endings(self):
         attributes = {'header': 'Long', 'description': 'a\r\nb\rc'}
         self.run_program(['-o', 'md'], [data({'id': '1', 'attributes': attributes})])
