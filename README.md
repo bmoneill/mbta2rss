@@ -118,8 +118,8 @@ API_KEY="$MYAPIKEY" mbta2rss -o md | smu >out.html
 1. Without an API key, you are limited to 20 calls per minute.
 2. If you publish anything containing content related to this, make sure it is
    clear this is unofficial and not officially affiliated with the MBTA. They
-   have a [license agreement](https://www.mass.gov/files/documents/2017/10/27/develop_license_agree_0.pdf).
-3. Green Line routes are differenciated like so: "Green-B", "Green-C", "Green-D", "Green-E"
+   have a [license agreement](https://cdn.mbta.com/sites/default/files/2023-08/mbta-massdot-develop-license-agreement.pdf).
+3. Green Line routes are differentiated like so: "Green-B", "Green-C", "Green-D", "Green-E"
 
 ## Bugs
 
