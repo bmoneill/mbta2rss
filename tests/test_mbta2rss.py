@@ -123,6 +123,7 @@ class ProgramTest(unittest.TestCase):
         args, kwargs = self.get.call_args
         self.assertEqual(kwargs['headers'], {'x-api-key': KEY})
         self.assertGreater(kwargs['timeout'], 0)
+        self.assertFalse(kwargs['allow_redirects'])
         url = requests.Request('GET', args[0], params=kwargs['params']).prepare().url
         self.assertEqual(url, 'https://api-v3.mbta.com/alerts?filter%5Bdatetime%5D='
             '2026-12-29T10%3A00%3A00%2B01%3A00&filter%5Broute%5D=Red%2C66')
@@ -167,7 +168,7 @@ class ProgramTest(unittest.TestCase):
         self.assertEqual(self.get.call_args[1]['headers'], {})
 
     def test_http_error(self):
-        for status in [403, 429, 500]:
+        for status in [302, 403, 429, 500]:
             self.run_program([], [response('{"errors": []}', status)])
             self.assert_failed('the API returned HTTP status ' + str(status))
 
