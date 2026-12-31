@@ -9,6 +9,21 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install Ruff
+        run: python3 -m pip install ruff==0.17.8
+      - name: Lint Python
+        # "!= None" and type comparisons are used throughout, so allow them
+        run: ruff check --select E4,E7,E9,F --ignore E711,E721 src tests
+      - name: Lint headmail
+        run: shellcheck --severity=warning headmail
+
   test:
     runs-on: ubuntu-latest
     strategy:
