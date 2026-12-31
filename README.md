@@ -1,5 +1,7 @@
 # mbta2rss
 
+[![Coverage Status](https://coveralls.io/repos/github/bmoneill/mbta2rss/badge.svg?branch=main)](https://coveralls.io/github/bmoneill/mbta2rss?branch=main)
+
 This software utilizes the [MBTA API](https://www.mbta.com/developers/v3-api)
 to grab alerts and stop lists for public transit routes in Greater
 Boston.
