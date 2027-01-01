@@ -10,7 +10,7 @@ DEFAULT_URL = 'https://github.com/bmoneill/mbta2rss'
 DEFAULT_DATATYPE = 'alerts'
 
 # Characters that are not allowed in XML 1.0, even when escaped
-XML_ILLEGAL = re.compile('[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]')
+XML_ILLEGAL = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]')
 
 class OutputDriver:
     """
